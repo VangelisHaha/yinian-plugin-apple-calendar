@@ -106,7 +106,7 @@ async function main() {
   console.log("\n--- 写入探测 ---");
   let mirrorUrl;
   try {
-    mirrorUrl = await makeCalendar(context, home, "一念 · 探针");
+    mirrorUrl = await makeCalendar(context, home, "安时 · 探针");
     ok("MKCALENDAR 可用，排期镜像可以自己建日历");
     note(mirrorUrl);
   } catch (error) {
@@ -124,7 +124,7 @@ async function main() {
       resource,
       buildCalendar({
         uid,
-        summary: "一念探针 · 中文标题测试",
+        summary: "安时探针 · 中文标题测试",
         description: "这条是探针写的，随后会被删掉",
         allDay: false,
         startAt: new Date(Date.now() + 3_600_000).toISOString(),
@@ -141,11 +141,11 @@ async function main() {
     await deleteObject(context, resource);
     ok("DELETE 可用，测试事件已清理");
   } catch (error) {
-    bad(`DELETE 失败：${error.message}，请手动删掉「一念 · 探针」日历`);
+    bad(`DELETE 失败：${error.message}，请手动删掉「安时 · 探针」日历`);
   }
 
   note(
-    "「一念 · 探针」这个日历留在你的 iCloud 上了，确认完可以手动删除（或留着当镜像日历）。",
+    "「安时 · 探针」这个日历留在你的 iCloud 上了，确认完可以手动删除（或留着当镜像日历）。",
   );
 }
 

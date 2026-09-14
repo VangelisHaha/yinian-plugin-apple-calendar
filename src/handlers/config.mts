@@ -133,7 +133,7 @@ export async function listCalendarOptions(
     const calendars = await listCalendars(dav, home);
     return {
       options: calendars
-        // 镜像日历不列进来：选它同步等于把一念自己的排期再拉回一念
+        // 镜像日历不列进来：选它同步等于把安时自己的排期再拉回安时
         .filter((calendar) => !calendar.url.includes("yinian-schedule-mirror"))
         .map((calendar) => ({
           value: calendar.url,
@@ -175,7 +175,7 @@ export function openAppleAccount(): {
     openUrl: "https://account.apple.com",
     message:
       "已打开 Apple 账号页。登录后进「登录与安全」→「App 专用密码」→「生成 App 专用密码」，" +
-      "起个名字（比如「一念日历」）即可。生成的 16 位密码**只显示一次**，请直接复制粘贴到上面那一栏。" +
+      "起个名字（比如「安时日历」）即可。生成的 16 位密码**只显示一次**，请直接复制粘贴到上面那一栏。" +
       "看不到这个入口说明账号还没开双重认证，需要先开。",
   };
 }
@@ -264,7 +264,7 @@ export async function testMirrorWrite(
       resource,
       buildCalendar({
         uid,
-        summary: "一念 · 写入自检（会自动删除）",
+        summary: "安时 · 写入自检（会自动删除）",
         description: "这条由「测试镜像写入」生成，随后会被删掉。",
         allDay: false,
         startAt,
@@ -279,7 +279,7 @@ export async function testMirrorWrite(
       done.push("清理成功");
     } else {
       done.push(
-        "但没来得及清理，日历里会留一条「一念 · 写入自检」，可以手动删掉",
+        "但没来得及清理，日历里会留一条「安时 · 写入自检」，可以手动删掉",
       );
     }
 

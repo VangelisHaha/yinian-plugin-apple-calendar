@@ -50,7 +50,7 @@ test("全天事件的 DTEND 右开，直接用不做加减", () => {
   assert.equal(
     event.endDate,
     "2026-08-21",
-    "ICS 的 DTEND 与一念的 end_date 都是右开，自己减一天会让事件短一天",
+    "ICS 的 DTEND 与安时的 end_date 都是右开，自己减一天会让事件短一天",
   );
   assert.equal(event.startAt, undefined, "全天事件不能同时带时间戳");
 });
@@ -195,7 +195,7 @@ test("零长事件被补成 15 分钟", () => {
   assert.equal(
     event.endAt,
     "2026-08-20T09:45:00Z",
-    "一念要求 end 晚于 start，零长事件会被判形状错误整条丢掉",
+    "安时要求 end 晚于 start，零长事件会被判形状错误整条丢掉",
   );
 });
 

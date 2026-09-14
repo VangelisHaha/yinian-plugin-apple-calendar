@@ -1,5 +1,5 @@
 /**
- * CalDAV 事件 → 一念 `ExternalEvent`（契约 §5.1.1）。
+ * CalDAV 事件 → 安时 `ExternalEvent`（契约 §5.1.1）。
  *
  * 只做字段映射，不碰网络也不做时间窗口过滤——那样才好用单测覆盖各种 ICS 边界。
  */
@@ -35,7 +35,7 @@ export interface ExternalEvent {
   details?: Array<{ label: string; value: string; kind?: "text" | "link" }>;
 }
 
-/** 日历集合 → 一念的日历容器。用集合 URL 当 externalId：改名不会让它变成新日历。 */
+/** 日历集合 → 安时的日历容器。用集合 URL 当 externalId：改名不会让它变成新日历。 */
 export function toExternalCalendar(calendar: DavCalendar): ExternalCalendar {
   return { externalId: calendar.url, name: calendar.displayName };
 }
@@ -65,7 +65,7 @@ export function toExternalEvent(
 ): ExternalEvent | null {
   const title = event.summary.trim();
   // 标题为空的事件宿主会判形状错误整条丢掉。给一个占位比丢掉好：用户在 Apple
-  // 日历上确实建了一条无标题事件，让它在一念里也看得见。
+  // 日历上确实建了一条无标题事件，让它在安时里也看得见。
   const safeTitle = title || "（无标题）";
 
   const mapped: ExternalEvent = {
@@ -148,7 +148,7 @@ function toResponseStatus(
 /**
  * 「来源」区的展示字段。
  *
- * 只放一念主模型装不下、但看事件时确实想知道的东西。不放 UID 之类的技术标识——
+ * 只放安时主模型装不下、但看事件时确实想知道的东西。不放 UID 之类的技术标识——
  * 那是给插件看的，已经在 `remoteData` 里。
  */
 function buildDetails(

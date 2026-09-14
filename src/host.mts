@@ -1,11 +1,11 @@
 /**
- * 一念回环 API 客户端（只读）。
+ * 安时回环 API 客户端（只读）。
  *
  * 用的是宿主在 `plugin.init` 里递来的 `apiToken`，它**只带 manifest 声明过的
  * scope**（契约 §3.3）。本插件声明了 `agenda:read` 与 `calendar:read`，所以除了
  * 这两个接口，其他都会得到 403 `PLUGIN_PERMISSION_DENIED`——这是设计如此，不是 bug。
  *
- * 插件**不写一念的库**（契约 §1 铁律 3）。镜像方向的写入全部发生在 CalDAV 那一侧。
+ * 插件**不写安时的库**（契约 §1 铁律 3）。镜像方向的写入全部发生在 CalDAV 那一侧。
  */
 
 /**
@@ -88,7 +88,7 @@ export async function fetchAgenda(
 async function get<T>(options: HostApiOptions, path: string): Promise<T> {
   if (!options.token) {
     throw new HostApiError(
-      "宿主没有下发 API token。请确认一念版本 ≥ 0.7.0，且插件 manifest 声明了 permissions.api",
+      "宿主没有下发 API token。请确认安时版本 ≥ 0.7.0，且插件 manifest 声明了 permissions.api",
       0,
     );
   }
@@ -110,10 +110,10 @@ async function get<T>(options: HostApiOptions, path: string): Promise<T> {
     });
   } catch (error) {
     if (controller.signal.aborted) {
-      throw new HostApiError(`读取一念 ${path} 超时`, 0);
+      throw new HostApiError(`读取安时 ${path} 超时`, 0);
     }
     throw new HostApiError(
-      `读取一念 ${path} 失败: ${error instanceof Error ? error.message : String(error)}`,
+      `读取安时 ${path} 失败: ${error instanceof Error ? error.message : String(error)}`,
       0,
     );
   } finally {
@@ -125,19 +125,19 @@ async function get<T>(options: HostApiOptions, path: string): Promise<T> {
     const code = extractCode(text);
     if (response.status === 403) {
       throw new HostApiError(
-        `一念拒绝了这次读取（${code ?? "PLUGIN_PERMISSION_DENIED"}）：manifest 的 permissions.api 里没有声明所需 scope`,
+        `安时拒绝了这次读取（${code ?? "PLUGIN_PERMISSION_DENIED"}）：manifest 的 permissions.api 里没有声明所需 scope`,
         403,
         code,
       );
     }
     throw new HostApiError(
-      `一念返回 HTTP ${response.status}${code ? `（${code}）` : ""}`,
+      `安时返回 HTTP ${response.status}${code ? `（${code}）` : ""}`,
       response.status,
       code,
     );
   }
 
-  // 一念的成功信封是 { data: ... }
+  // 安时的成功信封是 { data: ... }
   const parsed = JSON.parse(text) as { data?: T };
   return parsed.data as T;
 }

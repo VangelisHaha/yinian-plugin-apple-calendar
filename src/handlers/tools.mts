@@ -39,7 +39,7 @@ export const tools: ToolDefinition[] = [
     name: "create_event",
     title: "创建 Apple 日程",
     description:
-      "创建个人日程并同步到 Apple；不发邀请。必须先查询并明确选择 calendarId 和 calendarName，成功后在 Apple 修改，此后只读同步回一念。",
+      "创建个人日程并同步到 Apple；不发邀请。必须先查询并明确选择 calendarId 和 calendarName，成功后在 Apple 修改，此后只读同步回安时。",
     effect: "write",
     binding: "event",
     idempotent: true,

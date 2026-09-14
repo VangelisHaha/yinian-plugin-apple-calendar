@@ -1,6 +1,6 @@
 import { discoverAccount } from "../caldav/account.mjs";
 /**
- * `sync.pull`：把 iCloud 日历拉进一念。
+ * `sync.pull`：把 iCloud 日历拉进安时。
  *
  * event 资源是 **pull-only、远端权威**（契约 §5.1.1），所以这里只负责把数据交回
  * 宿主，冲突判定与落库全在宿主的 `services/sync_event.rs`。
@@ -222,7 +222,7 @@ export function selectCalendars(
   config: Config,
 ): DavCalendar[] {
   if (config.calendars.length === 0) {
-    // 镜像日历自己不该被拉回来：它里面的内容本来就是一念的排期，
+    // 镜像日历自己不该被拉回来：它里面的内容本来就是安时的排期，
     // 再拉进来会变成「排期块 + 一条同名事件」双份。
     return all.filter((calendar) => !isMirrorCalendar(calendar, config));
   }

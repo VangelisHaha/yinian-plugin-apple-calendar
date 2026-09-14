@@ -31,7 +31,7 @@ start({
     // 「排期镜像失败」而不知道根因。
     if (!ctx.apiToken) {
       logger.warn(
-        "宿主未下发 API token，排期镜像将不可用（需要一念 ≥ 0.7.0）。日历拉取不受影响",
+        "宿主未下发 API token，排期镜像将不可用（需要安时 ≥ 0.7.0）。日历拉取不受影响",
       );
     }
     logger.debug(config.describeContext(ctx));

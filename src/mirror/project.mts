@@ -1,11 +1,11 @@
 /**
- * 排期镜像的投影：一念 agenda → 应该存在于 Apple 日历里的一组事件。
+ * 排期镜像的投影：安时 agenda → 应该存在于 Apple 日历里的一组事件。
  *
  * **纯函数，不碰网络**。镜像的全部语义判断都在这里，好让「哪些该写、哪些该删、
  * 标题长什么样」可以用单测钉住，而不用连真的 iCloud。
  *
- * 方向是**一念 → Apple，单向**。在 Apple 侧改这个日历里的事件，下一轮会被覆盖。
- * 理由：同步来的排期块权威在原系统（飞书项目的节点排期），一念自己都不改它
+ * 方向是**安时 → Apple，单向**。在 Apple 侧改这个日历里的事件，下一轮会被覆盖。
+ * 理由：同步来的排期块权威在原系统（飞书项目的节点排期），安时自己都不改它
  * （契约 §5.1 的 `ExternalScheduleSlot`），再给 Apple 一份写权限只会让三方各不一致。
  */
 
@@ -38,7 +38,7 @@ export interface ProjectOptions {
  *
  * 三条取舍：
  *
- * 1. **只镜像排期块，不镜像一念里的 Event**。Event 要么本来就来自某个外部日历
+ * 1. **只镜像排期块，不镜像安时里的 Event**。Event 要么本来就来自某个外部日历
  *    （再写回去等于回声），要么是用户手工建的（他自己知道）。镜像的价值只在排期。
  * 2. **已取消的段不镜像**，直接从 Apple 侧删掉。已完成的段保留但标空闲——
  *    「今天做完了什么」在日历上是有价值的回顾。
@@ -100,7 +100,7 @@ function fromDeadline(task: TaskBrief): MirrorEvent | null {
   return {
     uid: `${MIRROR_DEADLINE_PREFIX}${task.id}`,
     summary: `截止：${task.title}`,
-    description: "来自一念的任务截止时间",
+    description: "来自安时的任务截止时间",
     allDay: true,
     startDate: date,
     endDate: addDays(date, 1),
@@ -123,7 +123,7 @@ export function summaryFor(block: ScheduleBlock, task: TaskBrief): string {
 }
 
 function descriptionFor(block: ScheduleBlock, task: TaskBrief): string {
-  const lines = ["由一念（Yinian）的排期镜像生成，在这里的修改会被下一次同步覆盖。"];
+  const lines = ["由安时（Nuncta）的排期镜像生成，在这里的修改会被下一次同步覆盖。"];
   if (task.status) lines.push(`任务状态：${task.status}`);
   if (block.status) lines.push(`排期状态：${block.status}`);
   if (block.integrationId) {

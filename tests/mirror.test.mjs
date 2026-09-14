@@ -207,7 +207,7 @@ test("截止时间默认不镜像，打开后是全天且不占忙", () => {
   assert.equal(event.summary, "截止：交周报");
 });
 
-test("一念里的 Event 不参与镜像", () => {
+test("安时里的 Event 不参与镜像", () => {
   const items = [
     { kind: "event", event: { id: "e-1", title: "外部同步来的会" } },
     block(),

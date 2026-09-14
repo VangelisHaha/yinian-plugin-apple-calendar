@@ -5,7 +5,7 @@
  *
  * 1. **unfold 要先做**。ICS 每行不超过 75 字节，超了就折行，续行以空格或制表符开头。
  *    不先合行的话，一个长标题会被截成两半，后半截还会被当成未知属性丢掉。
- * 2. **`DTEND` 是右开的**，一念的全天事件 `end_date` 也是右开——正好对上，
+ * 2. **`DTEND` 是右开的**，安时的全天事件 `end_date` 也是右开——正好对上，
  *    **不要自己减一天**。只占 8/20 一天的全天事件，ICS 里就是
  *    `DTSTART;VALUE=DATE:20260820` / `DTEND;VALUE=DATE:20260821`。
  * 3. **全天缺 `DTEND`** 时按「一天」补（`DTSTART` + 1 天）；定时缺 `DTEND` 时
@@ -41,7 +41,7 @@ export interface IcsEvent {
   transparent: boolean;
   /** `PARTSTAT` 的原始取值，如 `ACCEPTED`。 */
   partStat: string;
-  /** RRULE 原文，原样透传给一念。 */
+  /** RRULE 原文，原样透传给安时。 */
   recurrenceRule?: string;
   /** `RECURRENCE-ID` 存在说明这是重复事件的一个例外实例。 */
   recurrenceId?: string;
@@ -235,7 +235,7 @@ function buildEvent(properties: IcsProperty[]): IcsEvent | null {
     if (!start) return null;
     event.startDate = start;
     const dtEnd = pick("DTEND");
-    // DTEND 已经是右开，与一念的 end_date 语义相同，直接用
+    // DTEND 已经是右开，与安时的 end_date 语义相同，直接用
     event.endDate = dtEnd
       ? (parseDateOnly(dtEnd.value) ?? addDays(start, 1))
       : addDays(start, 1);
@@ -251,7 +251,7 @@ function buildEvent(properties: IcsProperty[]): IcsEvent | null {
       (dtEnd ? toRfc3339(dtEnd) : undefined) ??
       (duration ? applyDuration(start, duration.value) : undefined) ??
       start;
-    // 一念要求 end 晚于 start；零长事件补 15 分钟，否则会被判成形状错误整条丢掉
+    // 安时要求 end 晚于 start；零长事件补 15 分钟，否则会被判成形状错误整条丢掉
     if (Date.parse(event.endAt) <= Date.parse(event.startAt)) {
       event.endAt = new Date(Date.parse(event.startAt) + 15 * 60_000)
         .toISOString()

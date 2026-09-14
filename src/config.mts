@@ -47,7 +47,7 @@ export function readConfig(raw: unknown): Config {
     busyStatusOverride: source.busyStatusOverride === "free" ? "free" : "source",
 
     mirrorEnabled: source.mirrorEnabled === true,
-    mirrorCalendarName: text(source.mirrorCalendarName) || "一念 · 排期",
+    mirrorCalendarName: text(source.mirrorCalendarName) || "安时 · 排期",
     mirrorPastDays: integer(source.mirrorPastDays, 7, 0, 90),
     mirrorFutureDays: integer(source.mirrorFutureDays, 60, 1, 365),
     mirrorIncludeDeadlines: source.mirrorIncludeDeadlines === true,

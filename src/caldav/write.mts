@@ -1,7 +1,7 @@
 /**
  * 生成 iCalendar 文本（镜像方向用）。
  *
- * 只生成一念需要的最小属性集。两条硬要求：
+ * 只生成安时需要的最小属性集。两条硬要求：
  *
  * 1. **行必须以 CRLF 结束**（RFC 5545 §3.1）。用 `\n` 的话 iCloud 会接受但
  *    Apple 日历客户端解析结果不稳定，表现是事件时间随机偏移或干脆不显示。
@@ -33,7 +33,7 @@ export function buildCalendar(event: IcsEventInput): string {
   const lines: string[] = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Yinian//Apple Calendar Plugin//CN",
+    "PRODID:-//Nuncta//Apple Calendar Plugin//CN",
     "CALSCALE:GREGORIAN",
     "BEGIN:VEVENT",
     `UID:${event.uid}`,
@@ -47,7 +47,7 @@ export function buildCalendar(event: IcsEventInput): string {
       throw new Error(`全天事件 ${event.uid} 缺 startDate / endDate`);
     }
     lines.push(`DTSTART;VALUE=DATE:${compactDate(event.startDate)}`);
-    // 右开，与一念的 end_date 语义一致，不做加减
+    // 右开，与安时的 end_date 语义一致，不做加减
     lines.push(`DTEND;VALUE=DATE:${compactDate(event.endDate)}`);
   } else {
     if (!event.startAt || !event.endAt) {
