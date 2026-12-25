@@ -35,9 +35,31 @@ export interface ExternalEvent {
   details?: Array<{ label: string; value: string; kind?: "text" | "link" }>;
 }
 
-/** 日历集合 → 安时的日历容器。用集合 URL 当 externalId：改名不会让它变成新日历。 */
+const ICLOUD_POD_HOST = /^(?:p\d+-)?caldav\.icloud\.com(?:\.cn)?$/i;
+
+/**
+ * 规范化外部日历 ID：iCloud 会把 `caldav.icloud.com` 按地域/负载动态路由到不同的
+ * 分区主机（如 `p208-caldav.icloud.com.cn` / `p32-caldav.icloud.com`），但集合路径
+ * 完全一致。统一成 `https://caldav.icloud.com<path>`，防止节点切换时重复生成整套日历。
+ */
+export function canonicalCalendarExternalId(url: string): string {
+  try {
+    const parsed = new URL(url);
+    if (ICLOUD_POD_HOST.test(parsed.hostname)) {
+      return `https://caldav.icloud.com${parsed.pathname}${parsed.search}`;
+    }
+  } catch {
+    // 非标准 URL 原样返回
+  }
+  return url;
+}
+
+/** 日历集合 → 安时的日历容器。用规范化集合 URL 当 externalId：改名与 pod 漂移都不产生新日历。 */
 export function toExternalCalendar(calendar: DavCalendar): ExternalCalendar {
-  return { externalId: calendar.url, name: calendar.displayName };
+  return {
+    externalId: canonicalCalendarExternalId(calendar.url),
+    name: calendar.displayName,
+  };
 }
 
 export interface MapOptions {

@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ensureCreatedEvent } from "../dist/caldav/create.mjs";
+import {
+  canonicalCalendarExternalId,
+  toExternalCalendar,
+} from "../dist/map.mjs";
 const dav = {
   credentials: { appleId: "fake@example.test", appPassword: "fake" },
   timeoutSeconds: 2,
@@ -81,4 +85,33 @@ test("GET 出错不能盲目 PUT", async () => {
   } finally {
     globalThis.fetch = original;
   }
+});
+
+test("iCloud 分区主机规范化成统一外部日历 ID", () => {
+  const cn = canonicalCalendarExternalId(
+    "https://p208-caldav.icloud.com.cn/8236842040/calendars/541459C0/",
+  );
+  const us = canonicalCalendarExternalId(
+    "https://p32-caldav.icloud.com/8236842040/calendars/541459C0/",
+  );
+  assert.equal(
+    cn,
+    "https://caldav.icloud.com/8236842040/calendars/541459C0/",
+  );
+  assert.equal(us, cn);
+  assert.equal(
+    toExternalCalendar({
+      url: "https://p32-caldav.icloud.com/8236842040/calendars/home/",
+      displayName: "个人",
+      components: ["VEVENT"],
+      syncToken: "",
+      ctag: "",
+      readOnly: false,
+    }).externalId,
+    "https://caldav.icloud.com/8236842040/calendars/home/",
+  );
+  assert.equal(
+    canonicalCalendarExternalId("https://example.test/calendars/1/"),
+    "https://example.test/calendars/1/",
+  );
 });

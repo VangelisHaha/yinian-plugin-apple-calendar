@@ -27,6 +27,7 @@ import { parseEvents } from "../caldav/ics.mjs";
 import { type Config } from "../config.mjs";
 import { mirrorSchedules } from "../mirror/sync.mjs";
 import {
+  canonicalCalendarExternalId,
   toExternalCalendar,
   toExternalEvent,
   type ExternalCalendar,
@@ -92,7 +93,9 @@ export async function pull(request: PullRequest): Promise<PullPage> {
   const { start, end } = windowFor(config);
 
   for (const calendar of calendars) {
-    const token = request.full ? "" : (previous[calendar.url]?.syncToken ?? "");
+    const canonicalId = canonicalCalendarExternalId(calendar.url);
+    const prevEntry = previous[canonicalId] ?? previous[calendar.url];
+    const token = request.full ? "" : (prevEntry?.syncToken ?? "");
     const outcome = token
       ? await incremental(dav, calendar, token)
       : await fullScan(dav, calendar, start, end);
@@ -102,7 +105,7 @@ export async function pull(request: PullRequest): Promise<PullPage> {
     for (const raw of outcome.ics) {
       for (const parsed of parseEvents(raw)) {
         const mapped = toExternalEvent(parsed, {
-          calendarExternalId: calendar.url,
+          calendarExternalId: canonicalId,
           busyStatusOverride: config.busyStatusOverride,
           appleId: config.appleId,
         });
@@ -114,7 +117,7 @@ export async function pull(request: PullRequest): Promise<PullPage> {
     // 宿主的 eventsComplete 机制清理，或者在这里放弃。取舍见 README 的「已知边界」。
     deletedExternalIds.push(...outcome.deletedExternalIds);
 
-    nextState[calendar.url] = {
+    nextState[canonicalId] = {
       syncToken: outcome.syncToken,
       syncedAt: new Date().toISOString(),
     };

@@ -9,7 +9,11 @@ import {
 } from "../sdk/index.mjs";
 import { discoverAccount } from "../caldav/account.mjs";
 import { ensureCreatedEvent } from "../caldav/create.mjs";
-import { toExternalCalendar, toExternalEvent } from "../map.mjs";
+import {
+  canonicalCalendarExternalId,
+  toExternalCalendar,
+  toExternalEvent,
+} from "../map.mjs";
 import { selectCalendars } from "./sync.mjs";
 export const tools: ToolDefinition[] = [
   {
@@ -27,7 +31,10 @@ export const tools: ToolDefinition[] = [
       const { config, allCalendars } = await discoverAccount(r.config);
       const calendars = selectCalendars(allCalendars, config)
         .filter((c) => !c.readOnly)
-        .map((c) => ({ id: c.url, name: c.displayName }));
+        .map((c) => ({
+          id: canonicalCalendarExternalId(c.url),
+          name: c.displayName,
+        }));
       return textResult(
         calendars.map((c) => `${c.name}\n${c.id}`).join("\n") ||
           "没有可写日历，请检查实例的日历选择",
@@ -57,7 +64,10 @@ export const tools: ToolDefinition[] = [
       withToolReceipt(context().dataDir, r, async () => {
         const { config, dav, allCalendars } = await discoverAccount(r.config);
         const calendar = selectCalendars(allCalendars, config).find(
-          (c) => c.url === r.arguments.calendarId && !c.readOnly,
+          (c) =>
+            (c.url === r.arguments.calendarId ||
+              canonicalCalendarExternalId(c.url) === r.arguments.calendarId) &&
+            !c.readOnly,
         );
         if (!calendar || calendar.displayName !== r.arguments.calendarName)
           throw new Error("目标日历不存在、不可写或已改名，请重新选择");
@@ -68,7 +78,7 @@ export const tools: ToolDefinition[] = [
           r.operationId!,
         );
         const event = toExternalEvent(parsed, {
-          calendarExternalId: calendar.url,
+          calendarExternalId: canonicalCalendarExternalId(calendar.url),
           busyStatusOverride: config.busyStatusOverride,
           appleId: config.appleId,
         });
